@@ -1,144 +1,120 @@
-# 🏛️ Instituto Aurora - Sistema de Gestão de Reservas
+# Instituto Aurora - Sistema de Gestão de Reservas de Salas
 
-Sistema completo de gestão de reservas de salas desenvolvido em **HTML, CSS e JavaScript puro** para o Instituto Aurora.
+Sistema completo de gestão de reservas de salas desenvolvido em HTML, CSS e JavaScript puro para o Instituto Aurora.
 
-## 📋 Funcionalidades
+## 🚀 Funcionalidades
 
-### 🔐 Sistema de Autenticação
+### Sistema de Usuários
 - **Login institucional** para três tipos de usuários: aluno, professor e administrador
 - **Cadastro instantâneo** sem validações externas
-- Armazenamento seguro de dados via localStorage
+- **Armazenamento local** via localStorage
 
-### 👥 Funcionalidades por Tipo de Usuário
+### Para Alunos e Professores
+- 📋 **Catálogo de salas** com capacidade, status e descrições
+- 🔍 **Filtros por capacidade** para facilitar a busca
+- 📅 **Sistema de reservas** com data, horário e motivo
+- ❌ **Cancelamento de reservas** próprias
+- 👀 **Visualização de reservas** em tela dedicada
 
-#### Alunos e Professores
-- ✅ Visualizar **catálogo de salas disponíveis** com capacidade e status
-- 🔍 **Filtrar salas por capacidade** (até 10, 20, 30, 50 pessoas)
-- 📅 **Reservar salas** informando data, horário e motivo
-- ❌ **Cancelar reservas** ativas
-- 📋 Visualizar **minhas reservas** em tela dedicada
+### Para Administradores
+- 📊 **Visualização de todas as reservas** do sistema
+- 🔒 **Bloqueio/desbloqueio de salas** para impedir reservas
+- ❌ **Cancelamento de reservas conflitantes**
+- 🏢 **Controle total** sobre salas e reservas
 
-#### Administradores
-- 👁️ Visualizar **todas as reservas existentes** no sistema
-- 🚫 **Bloquear/desbloquear salas** para impedir reservas
-- ❌ **Cancelar reservas conflitantes** de qualquer usuário
-- 🏢 **Gerenciar salas** com controle total
+## 🛠️ Tecnologias Utilizadas
 
-## 🚀 Como Usar
+- **HTML5** - Estrutura semântica
+- **CSS3** - Estilos responsivos e modernos
+- **JavaScript ES6+** - Lógica da aplicação
+- **LocalStorage** - Persistência de dados
 
-### 1. Acesso ao Sistema
-1. Abra o arquivo `index.html` em qualquer navegador moderno
-2. Na tela inicial, escolha entre **Login** ou **Cadastro**
-
-### 2. Cadastro de Usuário
-1. Clique na aba **"Cadastro"**
-2. Selecione o tipo de usuário (Aluno, Professor ou Administrador)
-3. Digite um nome de usuário e senha
-4. Clique em **"Cadastrar"**
-
-### 3. Login no Sistema
-1. Clique na aba **"Login"**
-2. Digite seu usuário e senha
-3. Clique em **"Entrar"**
-
-### 4. Usando o Sistema
-
-#### Para Alunos e Professores:
-- **Catálogo de Salas**: Visualize todas as salas disponíveis e filtre por capacidade
-- **Reservar Sala**: Clique em "Reservar" na sala desejada, preencha os dados e confirme
-- **Minhas Reservas**: Acompanhe suas reservas ativas e cancele se necessário
-
-#### Para Administradores:
-- **Todas as Reservas**: Visualize e gerencie todas as reservas do sistema
-- **Gerenciar Salas**: Bloqueie ou desbloqueie salas conforme necessário
-
-## 🏗️ Estrutura do Projeto
+## 📁 Estrutura do Projeto
 
 ```
 instituto-aurora/
 ├── index.html          # Página principal
 ├── css/
-│   └── styles.css      # Estilos CSS responsivos
+│   └── style.css       # Estilos da aplicação
 ├── js/
-│   └── app.js          # Lógica JavaScript principal
-└── README.md           # Este arquivo
+│   └── app.js          # Lógica principal
+└── README.md           # Documentação
 ```
 
-## 🎨 Características Técnicas
+## 🚀 Como Usar
 
-- **100% JavaScript puro** - Sem dependências externas
-- **Design responsivo** - Funciona em desktop, tablet e mobile
-- **Interface moderna** - Design limpo e intuitivo
-- **Armazenamento local** - Dados salvos no localStorage do navegador
-- **Validação de conflitos** - Impede reservas duplicadas no mesmo horário
-- **Sistema de status** - Controle de salas disponíveis, ocupadas e bloqueadas
+1. **Abra o arquivo `index.html`** em qualquer navegador moderno
+2. **Cadastre-se** escolhendo seu tipo de usuário (aluno, professor ou administrador)
+3. **Faça login** com suas credenciais
+4. **Navegue pelas funcionalidades** conforme seu tipo de usuário
 
-## 📱 Responsividade
+### Dados Iniciais
 
-O sistema foi desenvolvido com foco na responsividade:
-- **Desktop**: Layout em grid com múltiplas colunas
-- **Tablet**: Adaptação automática do grid
-- **Mobile**: Layout em coluna única com navegação otimizada
-
-## 🔧 Dados Iniciais
-
-O sistema vem pré-configurado com 8 salas fictícias:
+O sistema já vem com **6 salas pré-cadastradas**:
 - Sala de Aula 101 (30 pessoas)
 - Laboratório de Informática (20 pessoas)
 - Auditório Principal (100 pessoas)
-- Sala de Reunião A (10 pessoas)
-- Sala de Reunião B (15 pessoas)
-- Biblioteca - Espaço de Estudo (25 pessoas)
-- Sala de Conferência (50 pessoas)
-- Laboratório de Química (20 pessoas)
+- Sala de Reuniões A (10 pessoas)
+- Sala de Estudos 201 (15 pessoas)
+- Biblioteca Central (50 pessoas)
 
-## 💾 Persistência de Dados
+## 👥 Tipos de Usuário
 
-Todos os dados são armazenados no **localStorage** do navegador:
-- `aurora_users`: Usuários cadastrados
-- `aurora_rooms`: Salas disponíveis
-- `aurora_reservations`: Reservas realizadas
+### Aluno/Professor
+- Visualizar salas disponíveis
+- Filtrar por capacidade
+- Fazer reservas
+- Cancelar próprias reservas
+- Ver histórico de reservas
 
-## 🎯 Funcionalidades Avançadas
+### Administrador
+- Ver todas as reservas do sistema
+- Bloquear/desbloquear salas
+- Cancelar qualquer reserva
+- Gerenciar o sistema completo
 
-### Sistema de Status de Salas
-- **Disponível**: Sala livre para reserva
-- **Ocupada**: Sala com reserva ativa no horário atual
-- **Bloqueada**: Sala bloqueada por administrador
+## 🎨 Interface
 
-### Validações Automáticas
-- Verificação de conflitos de horário
-- Validação de data (não permite reservas no passado)
-- Controle de acesso por tipo de usuário
+- **Design moderno** com gradientes e sombras
+- **Responsivo** para desktop e mobile
+- **Navegação por abas** intuitiva
+- **Modais** para ações importantes
+- **Feedback visual** para todas as ações
 
-### Interface Intuitiva
-- Navegação por abas
-- Filtros dinâmicos
-- Modais para ações importantes
-- Mensagens de feedback
+## 🔧 Funcionalidades Técnicas
 
-## 🚀 Como Executar
+- **Validação de conflitos** de horários
+- **Persistência de dados** no navegador
+- **Interface responsiva** para todos os dispositivos
+- **Sistema de mensagens** para feedback do usuário
+- **Filtros dinâmicos** para facilitar a busca
 
-1. **Download**: Baixe todos os arquivos do projeto
-2. **Abertura**: Abra o arquivo `index.html` em qualquer navegador
-3. **Uso**: Comece criando uma conta ou fazendo login
+## 📱 Responsividade
 
-## 📝 Notas Importantes
+O sistema é totalmente responsivo e funciona perfeitamente em:
+- 💻 Desktop
+- 📱 Tablets
+- 📱 Smartphones
 
-- O sistema funciona completamente offline
-- Dados são mantidos apenas no navegador atual
-- Para backup, exporte os dados do localStorage
-- Compatível com todos os navegadores modernos
+## 🔒 Segurança
 
-## 🎨 Personalização
+- **Validação de dados** no frontend
+- **Verificação de conflitos** antes de criar reservas
+- **Controle de acesso** baseado em tipo de usuário
+- **Dados armazenados localmente** (sem servidor externo)
 
-O sistema foi desenvolvido para ser facilmente personalizável:
-- **Cores**: Modifique as variáveis CSS no arquivo `styles.css`
-- **Salas**: Adicione/remova salas no método `setupInitialData()`
-- **Horários**: Ajuste os horários disponíveis no HTML do modal
-- **Funcionalidades**: Estenda a classe `ReservationSystem` conforme necessário
+## 🚀 Próximas Funcionalidades
+
+- [ ] Relatórios de uso das salas
+- [ ] Notificações por email
+- [ ] Integração com calendário
+- [ ] Sistema de aprovação de reservas
+- [ ] Histórico de alterações
+
+## 📄 Licença
+
+Este projeto foi desenvolvido para fins educacionais e de demonstração.
 
 ---
 
-**Desenvolvido para o Instituto Aurora** 🏛️  
-*Sistema de Gestão de Reservas v1.0*
+**Instituto Aurora** - Sistema de Gestão de Reservas de Salas

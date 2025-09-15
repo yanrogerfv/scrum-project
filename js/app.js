@@ -1,4 +1,4 @@
-// Sistema de Gestão de Reservas - Instituto Aurora
+// Sistema de Gestão de Reservas de Salas - Instituto Aurora
 class ReservationSystem {
     constructor() {
         this.currentUser = null;
@@ -12,36 +12,129 @@ class ReservationSystem {
     init() {
         this.loadData();
         this.setupEventListeners();
-        this.setupInitialData();
-        this.showAuthScreen();
+        this.initializeRooms();
+        this.initializeUsers();
+        this.showScreen('login-screen');
     }
 
     // Carregar dados do localStorage
     loadData() {
-        this.users = JSON.parse(localStorage.getItem('aurora_users') || '[]');
-        this.rooms = JSON.parse(localStorage.getItem('aurora_rooms') || '[]');
-        this.reservations = JSON.parse(localStorage.getItem('aurora_reservations') || '[]');
+        const savedUsers = localStorage.getItem('auroraUsers');
+        const savedRooms = localStorage.getItem('auroraRooms');
+        const savedReservations = localStorage.getItem('auroraReservations');
+
+        this.users = savedUsers ? JSON.parse(savedUsers) : [];
+        this.rooms = savedRooms ? JSON.parse(savedRooms) : [];
+        this.reservations = savedReservations ? JSON.parse(savedReservations) : [];
     }
 
     // Salvar dados no localStorage
     saveData() {
-        localStorage.setItem('aurora_users', JSON.stringify(this.users));
-        localStorage.setItem('aurora_rooms', JSON.stringify(this.rooms));
-        localStorage.setItem('aurora_reservations', JSON.stringify(this.reservations));
+        localStorage.setItem('auroraUsers', JSON.stringify(this.users));
+        localStorage.setItem('auroraRooms', JSON.stringify(this.rooms));
+        localStorage.setItem('auroraReservations', JSON.stringify(this.reservations));
     }
 
-    // Configurar dados iniciais
-    setupInitialData() {
+    // Inicializar salas padrão
+    initializeRooms() {
         if (this.rooms.length === 0) {
             this.rooms = [
-                { id: 1, name: 'Sala de Aula 101', capacity: 30, status: 'available', blocked: false },
-                { id: 2, name: 'Laboratório de Informática', capacity: 20, status: 'available', blocked: false },
-                { id: 3, name: 'Auditório Principal', capacity: 100, status: 'available', blocked: false },
-                { id: 4, name: 'Sala de Reunião A', capacity: 10, status: 'available', blocked: false },
-                { id: 5, name: 'Sala de Reunião B', capacity: 15, status: 'available', blocked: false },
-                { id: 6, name: 'Biblioteca - Espaço de Estudo', capacity: 25, status: 'available', blocked: false },
-                { id: 7, name: 'Sala de Conferência', capacity: 50, status: 'available', blocked: false },
-                { id: 8, name: 'Laboratório de Química', capacity: 20, status: 'available', blocked: false }
+                {
+                    id: 1,
+                    name: 'Sala de Aula 101',
+                    capacity: 30,
+                    status: 'available',
+                    description: 'Sala ampla com projetor e quadro branco'
+                },
+                {
+                    id: 2,
+                    name: 'Laboratório de Informática',
+                    capacity: 20,
+                    status: 'available',
+                    description: 'Laboratório com 20 computadores'
+                },
+                {
+                    id: 3,
+                    name: 'Auditório Principal',
+                    capacity: 100,
+                    status: 'available',
+                    description: 'Auditório com sistema de som e projeção'
+                },
+                {
+                    id: 4,
+                    name: 'Sala de Reuniões A',
+                    capacity: 10,
+                    status: 'available',
+                    description: 'Sala pequena para reuniões'
+                },
+                {
+                    id: 5,
+                    name: 'Sala de Estudos 201',
+                    capacity: 15,
+                    status: 'available',
+                    description: 'Sala silenciosa para estudos individuais'
+                },
+                {
+                    id: 6,
+                    name: 'Biblioteca Central',
+                    capacity: 50,
+                    status: 'available',
+                    description: 'Espaço de leitura e pesquisa'
+                },
+                {
+                    id: 7,
+                    name: 'Sala de Tutoria 301',
+                    capacity: 4,
+                    status: 'available',
+                    description: 'Sala pequena para tutoria individual'
+                },
+                {
+                    id: 8,
+                    name: 'Sala de Consulta 302',
+                    capacity: 3,
+                    status: 'available',
+                    description: 'Sala para consultas e orientações'
+                },
+                {
+                    id: 9,
+                    name: 'Sala de Reunião Executiva',
+                    capacity: 5,
+                    status: 'available',
+                    description: 'Sala executiva para reuniões pequenas'
+                }
+            ];
+            this.saveData();
+        }
+    }
+
+    // Inicializar usuários padrão
+    initializeUsers() {
+        if (this.users.length === 0) {
+            this.users = [
+                {
+                    id: 1,
+                    username: 'admin',
+                    password: 'admin123',
+                    type: 'admin'
+                },
+                {
+                    id: 2,
+                    username: 'professor.silva',
+                    password: 'prof123',
+                    type: 'professor'
+                },
+                {
+                    id: 3,
+                    username: 'aluno.maria',
+                    password: 'aluno123',
+                    type: 'aluno'
+                },
+                {
+                    id: 4,
+                    username: 'aluno.joao',
+                    password: 'aluno456',
+                    type: 'aluno'
+                }
             ];
             this.saveData();
         }
@@ -49,199 +142,261 @@ class ReservationSystem {
 
     // Configurar event listeners
     setupEventListeners() {
-        // Tabs de autenticação
-        document.getElementById('login-tab').addEventListener('click', () => this.switchAuthTab('login'));
-        document.getElementById('register-tab').addEventListener('click', () => this.switchAuthTab('register'));
+        // Login
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleLogin();
+        });
 
-        // Formulários de autenticação
-        document.getElementById('login-form').addEventListener('submit', (e) => this.handleLogin(e));
-        document.getElementById('register-form').addEventListener('submit', (e) => this.handleRegister(e));
+        // Cadastro
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleRegister();
+        });
+
+        // Navegação entre telas
+        document.getElementById('show-register').addEventListener('click', (e) => {
+            e.preventDefault();
+            this.showScreen('register-screen');
+        });
+
+        document.getElementById('back-to-login').addEventListener('click', (e) => {
+            e.preventDefault();
+            this.showScreen('login-screen');
+        });
 
         // Logout
-        document.getElementById('logout-btn').addEventListener('click', () => this.logout());
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            this.logout();
+        });
 
-        // Navegação principal
-        document.getElementById('rooms-tab').addEventListener('click', () => this.showSection('rooms'));
-        document.getElementById('my-reservations-tab').addEventListener('click', () => this.showSection('my-reservations'));
-        document.getElementById('all-reservations-tab').addEventListener('click', () => this.showSection('all-reservations'));
-        document.getElementById('manage-rooms-tab').addEventListener('click', () => this.showSection('manage-rooms'));
+        document.getElementById('admin-logout-btn').addEventListener('click', () => {
+            this.logout();
+        });
+
+        // Navegação por abas
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.switchTab(e.target.dataset.tab);
+            });
+        });
 
         // Filtros
-        document.getElementById('capacity-filter').addEventListener('change', () => this.filterRooms());
+        document.getElementById('capacity-filter').addEventListener('change', () => {
+            this.filterRooms();
+        });
 
-        // Modal
-        document.getElementById('close-modal').addEventListener('click', () => this.closeModal());
-        document.getElementById('cancel-reservation').addEventListener('click', () => this.closeModal());
-        document.getElementById('reservation-form').addEventListener('submit', (e) => this.handleReservation(e));
+        document.getElementById('status-filter').addEventListener('change', () => {
+            this.filterRooms();
+        });
+
+        // Modal de reserva
+        document.querySelector('.close').addEventListener('click', () => {
+            this.closeModal();
+        });
+
+        document.getElementById('cancel-reservation').addEventListener('click', () => {
+            this.closeModal();
+        });
+
+        document.getElementById('reservation-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleReservation();
+        });
+
+        // Atualizar horário final quando horário inicial mudar
+        document.getElementById('reservation-start-time').addEventListener('change', () => {
+            this.updateEndTimeOptions();
+        });
 
         // Fechar modal clicando fora
-        document.getElementById('reservation-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'reservation-modal') {
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('reservation-modal');
+            if (e.target === modal) {
                 this.closeModal();
             }
+            
+            const roomModal = document.getElementById('room-modal');
+            if (e.target === roomModal) {
+                this.closeRoomModal();
+            }
+        });
+
+        // Modal de sala
+        document.getElementById('add-room-btn').addEventListener('click', () => {
+            this.openRoomModal();
+        });
+
+        document.getElementById('close-room-modal').addEventListener('click', () => {
+            this.closeRoomModal();
+        });
+
+        document.getElementById('cancel-room').addEventListener('click', () => {
+            this.closeRoomModal();
+        });
+
+        document.getElementById('room-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleRoomSubmit();
         });
     }
 
-    // Alternar entre login e cadastro
-    switchAuthTab(tab) {
-        const loginTab = document.getElementById('login-tab');
-        const registerTab = document.getElementById('register-tab');
-        const loginForm = document.getElementById('login-form');
-        const registerForm = document.getElementById('register-form');
+    // Mostrar tela específica
+    showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.classList.remove('active');
+        });
+        document.getElementById(screenId).classList.add('active');
+    }
 
-        if (tab === 'login') {
-            loginTab.classList.add('active');
-            registerTab.classList.remove('active');
-            loginForm.classList.remove('hidden');
-            registerForm.classList.add('hidden');
-        } else {
-            registerTab.classList.add('active');
-            loginTab.classList.remove('active');
-            registerForm.classList.remove('hidden');
-            loginForm.classList.add('hidden');
+    // Alternar entre abas
+    switchTab(tabName) {
+        // Remover active de todas as abas e conteúdos
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+
+        // Ativar aba e conteúdo selecionados
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        document.getElementById(`${tabName}-tab`).classList.add('active');
+
+        // Carregar conteúdo específico da aba
+        if (tabName === 'rooms') {
+            this.loadRooms();
+        } else if (tabName === 'my-reservations') {
+            this.loadMyReservations();
+        } else if (tabName === 'all-reservations') {
+            this.loadAllReservations();
+        } else if (tabName === 'manage-rooms') {
+            this.loadAdminRooms();
         }
     }
 
-    // Mostrar tela de autenticação
-    showAuthScreen() {
-        document.getElementById('auth-container').classList.remove('hidden');
-        document.getElementById('main-container').classList.add('hidden');
-        this.clearAuthForms();
+    // Processar login
+    handleLogin() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+
+        const user = this.users.find(u => u.username === username && u.password === password);
+        
+        if (user) {
+            this.currentUser = user;
+            this.showMessage('Login realizado com sucesso!', 'success');
+            
+            if (user.type === 'admin') {
+                this.showScreen('admin-screen');
+                this.loadAllReservations();
+            } else {
+                this.showScreen('main-screen');
+                document.getElementById('user-welcome').textContent = `Bem-vindo, ${user.username}!`;
+                this.loadRooms();
+            }
+        } else {
+            this.showMessage('Usuário ou senha incorretos!', 'error');
+        }
     }
 
-    // Mostrar interface principal
-    showMainInterface() {
-        document.getElementById('auth-container').classList.add('hidden');
-        document.getElementById('main-container').classList.remove('hidden');
-        this.updateUserInfo();
-        this.loadUserInterface();
+    // Processar cadastro
+    handleRegister() {
+        const username = document.getElementById('reg-username').value;
+        const password = document.getElementById('reg-password').value;
+        const type = document.getElementById('reg-type').value;
+
+        // Verificar se usuário já existe
+        if (this.users.find(u => u.username === username)) {
+            this.showMessage('Usuário já existe!', 'error');
+            return;
+        }
+
+        // Criar novo usuário
+        const newUser = {
+            id: Date.now(),
+            username,
+            password,
+            type
+        };
+
+        this.users.push(newUser);
+        this.saveData();
+        
+        this.showMessage('Cadastro realizado com sucesso!', 'success');
+        setTimeout(() => {
+            this.showScreen('login-screen');
+            // Limpar formulário
+            document.getElementById('register-form').reset();
+        }, 1500);
     }
 
-    // Limpar formulários de autenticação
-    clearAuthForms() {
+    // Logout
+    logout() {
+        this.currentUser = null;
+        this.showScreen('login-screen');
+        // Limpar formulários
         document.getElementById('login-form').reset();
         document.getElementById('register-form').reset();
-        this.showMessage('', 'auth-message');
     }
 
-    // Atualizar informações do usuário
-    updateUserInfo() {
-        const userType = document.getElementById('user-type');
-        const userName = document.getElementById('user-name');
+    // Carregar salas
+    loadRooms() {
+        const roomsGrid = document.getElementById('rooms-grid');
+        roomsGrid.innerHTML = '';
+
+        this.rooms.forEach(room => {
+            const roomCard = this.createRoomCard(room);
+            roomsGrid.appendChild(roomCard);
+        });
+    }
+
+    // Criar card de sala
+    createRoomCard(room) {
+        const card = document.createElement('div');
+        card.className = 'room-card';
         
-        userType.textContent = this.currentUser.type.charAt(0).toUpperCase() + this.currentUser.type.slice(1);
-        userName.textContent = this.currentUser.username;
-    }
-
-    // Carregar interface do usuário
-    loadUserInterface() {
-        if (this.currentUser.type === 'admin') {
-            document.getElementById('user-interface').classList.add('hidden');
-            document.getElementById('admin-interface').classList.remove('hidden');
-            this.showSection('all-reservations');
-        } else {
-            document.getElementById('admin-interface').classList.add('hidden');
-            document.getElementById('user-interface').classList.remove('hidden');
-            this.showSection('rooms');
-        }
-    }
-
-    // Mostrar seção específica
-    showSection(section) {
-        // Ocultar todas as seções
-        document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
-        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-
-        // Mostrar seção selecionada
-        switch(section) {
-            case 'rooms':
-                document.getElementById('rooms-section').classList.remove('hidden');
-                document.getElementById('rooms-tab').classList.add('active');
-                this.renderRooms();
-                break;
-            case 'my-reservations':
-                document.getElementById('my-reservations-section').classList.remove('hidden');
-                document.getElementById('my-reservations-tab').classList.add('active');
-                this.renderMyReservations();
-                break;
-            case 'all-reservations':
-                document.getElementById('all-reservations-section').classList.remove('hidden');
-                document.getElementById('all-reservations-tab').classList.add('active');
-                this.renderAllReservations();
-                break;
-            case 'manage-rooms':
-                document.getElementById('manage-rooms-section').classList.remove('hidden');
-                document.getElementById('manage-rooms-tab').classList.add('active');
-                this.renderRoomManagement();
-                break;
-        }
-    }
-
-    // Renderizar salas
-    renderRooms() {
-        const container = document.getElementById('rooms-grid');
-        const capacityFilter = document.getElementById('capacity-filter').value;
+        const statusClass = room.status === 'available' ? 'available' : 
+                           room.status === 'blocked' ? 'blocked' : 'occupied';
         
-        let filteredRooms = this.rooms;
-        if (capacityFilter) {
-            filteredRooms = this.rooms.filter(room => room.capacity <= parseInt(capacityFilter));
-        }
-
-        container.innerHTML = filteredRooms.map(room => {
-            const status = this.getRoomStatus(room);
-            const canReserve = status === 'available' && !room.blocked;
-            
-            return `
-                <div class="room-card ${status}">
-                    <div class="room-header">
-                        <h3 class="room-name">${room.name}</h3>
-                        <span class="room-status ${status}">${this.getStatusText(status)}</span>
-                    </div>
-                    <div class="room-info">
-                        <p><strong>Capacidade:</strong> ${room.capacity} pessoas</p>
-                        <p><strong>Status:</strong> ${this.getStatusText(status)}</p>
-                        ${room.blocked ? '<p><strong>Bloqueada:</strong> Sim</p>' : ''}
-                    </div>
-                    <div class="room-actions">
-                        ${canReserve ? `<button class="btn btn-primary" onclick="app.openReservationModal(${room.id})">Reservar</button>` : ''}
-                        ${room.blocked ? `<button class="btn btn-warning" onclick="app.unblockRoom(${room.id})">Desbloquear</button>` : ''}
-                    </div>
-                </div>
-            `;
-        }).join('');
+        card.innerHTML = `
+            <h3>${room.name}</h3>
+            <div class="room-info">
+                <p><strong>Capacidade:</strong> ${room.capacity} pessoas</p>
+                <p><strong>Descrição:</strong> ${room.description}</p>
+                <p><strong>Status:</strong> <span class="room-status ${statusClass}">${room.status}</span></p>
+            </div>
+            <button class="btn btn-primary" onclick="app.openReservationModal(${room.id})" 
+                    ${room.status !== 'available' ? 'disabled' : ''}>
+                ${room.status === 'available' ? 'Reservar' : 'Indisponível'}
+            </button>
+        `;
+        
+        return card;
     }
 
-    // Obter status da sala
-    getRoomStatus(room) {
-        if (room.blocked) return 'blocked';
-        
-        const now = new Date();
-        const today = now.toISOString().split('T')[0];
-        const currentTime = now.toTimeString().split(' ')[0].substring(0, 5);
-        
-        const hasActiveReservation = this.reservations.some(reservation => 
-            reservation.roomId === room.id && 
-            reservation.date === today && 
-            reservation.status === 'active' &&
-            reservation.time === currentTime
-        );
-        
-        return hasActiveReservation ? 'occupied' : 'available';
-    }
-
-    // Obter texto do status
-    getStatusText(status) {
-        const statusTexts = {
-            'available': 'Disponível',
-            'occupied': 'Ocupada',
-            'blocked': 'Bloqueada'
-        };
-        return statusTexts[status] || status;
-    }
-
-    // Filtrar salas
+    // Filtrar salas por capacidade e status
     filterRooms() {
-        this.renderRooms();
+        const capacityFilter = document.getElementById('capacity-filter').value;
+        const statusFilter = document.getElementById('status-filter').value;
+        const roomsGrid = document.getElementById('rooms-grid');
+        roomsGrid.innerHTML = '';
+
+        let filteredRooms = this.rooms;
+        
+        // Filtro por capacidade
+        if (capacityFilter) {
+            filteredRooms = filteredRooms.filter(room => room.capacity <= parseInt(capacityFilter));
+        }
+
+        // Filtro por status
+        if (statusFilter) {
+            filteredRooms = filteredRooms.filter(room => room.status === statusFilter);
+        }
+
+        filteredRooms.forEach(room => {
+            const roomCard = this.createRoomCard(room);
+            roomsGrid.appendChild(roomCard);
+        });
     }
 
     // Abrir modal de reserva
@@ -249,121 +404,380 @@ class ReservationSystem {
         const room = this.rooms.find(r => r.id === roomId);
         if (!room) return;
 
+        document.getElementById('room-id').value = roomId;
+        document.getElementById('reservation-modal').classList.add('active');
+        
         // Definir data mínima como hoje
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('reservation-date').min = today;
-        document.getElementById('reservation-date').value = today;
+        
+        // Resetar selects de horário
+        document.getElementById('reservation-start-time').value = '';
+        document.getElementById('reservation-end-time').value = '';
+        this.updateEndTimeOptions();
+    }
 
-        // Armazenar ID da sala no modal
-        document.getElementById('reservation-modal').dataset.roomId = roomId;
-
-        document.getElementById('reservation-modal').classList.remove('hidden');
+    // Atualizar opções do horário final baseado no horário inicial
+    updateEndTimeOptions() {
+        const startTime = document.getElementById('reservation-start-time').value;
+        const endTimeSelect = document.getElementById('reservation-end-time');
+        
+        // Limpar opções atuais
+        endTimeSelect.innerHTML = '<option value="">Selecione o horário final</option>';
+        
+        if (startTime) {
+            const timeSlots = [
+                '07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
+                '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
+                '15:00', '15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30',
+                '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30',
+                '23:00', '23:30'
+            ];
+            
+            const startIndex = timeSlots.indexOf(startTime);
+            if (startIndex !== -1) {
+                // Adicionar apenas horários posteriores ao inicial
+                for (let i = startIndex + 1; i < timeSlots.length; i++) {
+                    const option = document.createElement('option');
+                    option.value = timeSlots[i];
+                    option.textContent = timeSlots[i];
+                    endTimeSelect.appendChild(option);
+                }
+            }
+        }
     }
 
     // Fechar modal
     closeModal() {
-        document.getElementById('reservation-modal').classList.add('hidden');
+        document.getElementById('reservation-modal').classList.remove('active');
         document.getElementById('reservation-form').reset();
     }
 
-    // Renderizar minhas reservas
-    renderMyReservations() {
-        const container = document.getElementById('my-reservations-list');
-        const userReservations = this.reservations.filter(r => 
-            r.userId === this.currentUser.id && r.status !== 'cancelled'
+    // Processar reserva
+    handleReservation() {
+        const roomId = parseInt(document.getElementById('room-id').value);
+        const date = document.getElementById('reservation-date').value;
+        const startTime = document.getElementById('reservation-start-time').value;
+        const endTime = document.getElementById('reservation-end-time').value;
+        const reason = document.getElementById('reservation-reason').value;
+
+        // Validar campos obrigatórios
+        if (!roomId || !date || !startTime || !endTime || !reason.trim()) {
+            this.showMessage('Todos os campos são obrigatórios!', 'error');
+            return;
+        }
+
+        // Validar horários
+        if (startTime >= endTime) {
+            this.showMessage('O horário final deve ser posterior ao horário inicial!', 'error');
+            return;
+        }
+
+        // Verificar conflitos de horário (mais rigoroso)
+        const conflicts = this.reservations.filter(r => 
+            r.roomId === roomId && 
+            r.date === date && 
+            r.status === 'active' &&
+            this.timeOverlaps(startTime, endTime, r.startTime || r.time, r.endTime || r.time)
         );
 
-        if (userReservations.length === 0) {
-            container.innerHTML = '<p>Você não possui reservas ativas.</p>';
-            return;
-        }
-
-        container.innerHTML = userReservations.map(reservation => {
-            const room = this.rooms.find(r => r.id === reservation.roomId);
-            return `
-                <div class="reservation-item">
-                    <div class="reservation-info">
-                        <h4>${room ? room.name : 'Sala não encontrada'}</h4>
-                        <p><strong>Data:</strong> ${this.formatDate(reservation.date)}</p>
-                        <p><strong>Horário:</strong> ${reservation.time}</p>
-                        <p><strong>Motivo:</strong> ${reservation.reason}</p>
-                        <p><strong>Status:</strong> ${this.getReservationStatusText(reservation.status)}</p>
-                    </div>
-                    <div class="reservation-actions">
-                        ${reservation.status === 'active' ? 
-                            `<button class="btn btn-danger" onclick="app.cancelReservation(${reservation.id})">Cancelar</button>` : 
-                            ''
-                        }
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    // Renderizar todas as reservas (admin)
-    renderAllReservations() {
-        const container = document.getElementById('all-reservations-list');
-        
-        if (this.reservations.length === 0) {
-            container.innerHTML = '<p>Não há reservas cadastradas.</p>';
-            return;
-        }
-
-        container.innerHTML = this.reservations.map(reservation => {
-            const room = this.rooms.find(r => r.id === reservation.roomId);
-            const user = this.users.find(u => u.id === reservation.userId);
+        if (conflicts.length > 0) {
+            const conflict = conflicts[0];
+            const conflictTime = conflict.startTime && conflict.endTime ? 
+                `${conflict.startTime} - ${conflict.endTime}` : 
+                conflict.time || 'horário não definido';
             
-            return `
-                <div class="reservation-item">
-                    <div class="reservation-info">
-                        <h4>${room ? room.name : 'Sala não encontrada'}</h4>
-                        <p><strong>Usuário:</strong> ${user ? user.username : 'Usuário não encontrado'} (${user ? user.type : 'N/A'})</p>
-                        <p><strong>Data:</strong> ${this.formatDate(reservation.date)}</p>
-                        <p><strong>Horário:</strong> ${reservation.time}</p>
-                        <p><strong>Motivo:</strong> ${reservation.reason}</p>
-                        <p><strong>Status:</strong> ${this.getReservationStatusText(reservation.status)}</p>
-                    </div>
-                    <div class="reservation-actions">
-                        ${reservation.status === 'active' ? 
-                            `<button class="btn btn-danger" onclick="app.cancelReservation(${reservation.id})">Cancelar</button>` : 
-                            ''
-                        }
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
+            this.showMessage(`Já existe uma reserva para este horário! Conflito: ${conflictTime}`, 'error');
+            return;
+        }
 
-    // Renderizar gerenciamento de salas (admin)
-    renderRoomManagement() {
-        const container = document.getElementById('rooms-management');
-        
-        container.innerHTML = this.rooms.map(room => {
-            const status = this.getRoomStatus(room);
-            return `
-                <div class="management-room-card">
-                    <h4>${room.name}</h4>
-                    <p><strong>Capacidade:</strong> ${room.capacity} pessoas</p>
-                    <p><strong>Status:</strong> ${this.getStatusText(status)}</p>
-                    <p><strong>Bloqueada:</strong> ${room.blocked ? 'Sim' : 'Não'}</p>
-                    <div class="room-actions">
-                        ${room.blocked ? 
-                            `<button class="btn btn-success" onclick="app.unblockRoom(${room.id})">Desbloquear</button>` :
-                            `<button class="btn btn-warning" onclick="app.blockRoom(${room.id})">Bloquear</button>`
-                        }
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
+        // Verificar se já existe reserva exata (mesmo horário)
+        const exactConflict = this.reservations.find(r => 
+            r.roomId === roomId && 
+            r.date === date && 
+            r.status === 'active' &&
+            ((r.startTime === startTime && r.endTime === endTime) || 
+             (r.time === startTime && r.time === endTime))
+        );
 
-    // Obter texto do status da reserva
-    getReservationStatusText(status) {
-        const statusTexts = {
-            'active': 'Ativa',
-            'cancelled': 'Cancelada'
+        if (exactConflict) {
+            this.showMessage('Já existe uma reserva exata para este horário!', 'error');
+            return;
+        }
+
+        // Criar reserva
+        const reservation = {
+            id: Date.now(),
+            roomId,
+            userId: this.currentUser.id,
+            username: this.currentUser.username,
+            date,
+            startTime,
+            endTime,
+            reason: reason.trim(),
+            status: 'active',
+            createdAt: new Date().toISOString()
         };
-        return statusTexts[status] || status;
+
+        this.reservations.push(reservation);
+        this.saveData();
+        
+        this.showMessage('Reserva realizada com sucesso!', 'success');
+        this.closeModal();
+        
+        // Recarregar salas e reservas
+        this.loadRooms();
+        this.loadMyReservations();
+    }
+
+    // Verificar sobreposição de horários
+    timeOverlaps(start1, end1, start2, end2) {
+        return start1 < end2 && start2 < end1;
+    }
+
+    // Carregar minhas reservas
+    loadMyReservations() {
+        const reservationsList = document.getElementById('my-reservations-list');
+        reservationsList.innerHTML = '';
+
+        const userReservations = this.reservations.filter(r => r.userId === this.currentUser.id);
+        
+        if (userReservations.length === 0) {
+            reservationsList.innerHTML = '<p class="loading">Você não possui reservas.</p>';
+            return;
+        }
+
+        // Ordenar por data de criação (mais recentes primeiro)
+        const sortedReservations = userReservations.sort((a, b) => {
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        sortedReservations.forEach(reservation => {
+            const room = this.rooms.find(r => r.id === reservation.roomId);
+            const reservationItem = this.createReservationItem(reservation, room, true);
+            reservationsList.appendChild(reservationItem);
+        });
+    }
+
+    // Carregar todas as reservas (admin)
+    loadAllReservations() {
+        const reservationsList = document.getElementById('all-reservations-list');
+        reservationsList.innerHTML = '';
+
+        if (this.reservations.length === 0) {
+            reservationsList.innerHTML = '<p class="loading">Nenhuma reserva encontrada.</p>';
+            return;
+        }
+
+        // Ordenar por data de criação (mais recentes primeiro)
+        const sortedReservations = this.reservations.sort((a, b) => {
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        sortedReservations.forEach(reservation => {
+            const room = this.rooms.find(r => r.id === reservation.roomId);
+            const reservationItem = this.createReservationItem(reservation, room, false);
+            reservationsList.appendChild(reservationItem);
+        });
+    }
+
+    // Criar item de reserva
+    createReservationItem(reservation, room, isMyReservation) {
+        const item = document.createElement('div');
+        item.className = 'reservation-item';
+        
+        const statusClass = reservation.status === 'active' ? 'active' : 'cancelled';
+        const statusText = reservation.status === 'active' ? 'Ativa' : 'Cancelada';
+        
+        let actions = '';
+        if (isMyReservation && reservation.status === 'active') {
+            actions = `<button class="btn btn-danger" onclick="app.cancelReservation(${reservation.id})">Cancelar</button>`;
+        } else if (!isMyReservation && reservation.status === 'active') {
+            actions = `<button class="btn btn-danger" onclick="app.adminCancelReservation(${reservation.id})">Cancelar</button>`;
+        }
+        
+        const timeDisplay = reservation.startTime && reservation.endTime ? 
+            `${reservation.startTime} - ${reservation.endTime}` : 
+            reservation.time || 'Horário não definido';
+
+        item.innerHTML = `
+            <div class="reservation-header">
+                <div class="reservation-title">${room ? room.name : 'Sala não encontrada'}</div>
+                <div class="reservation-status ${statusClass}">${statusText}</div>
+            </div>
+            <div class="reservation-details">
+                <p><strong>Data:</strong> ${this.formatDate(reservation.date)}</p>
+                <p><strong>Horário:</strong> ${timeDisplay}</p>
+                <p><strong>Motivo:</strong> ${reservation.reason}</p>
+                <p><strong>Usuário:</strong> ${reservation.username}</p>
+                <p><strong>Criada em:</strong> ${this.formatDateTime(reservation.createdAt)}</p>
+            </div>
+            <div class="reservation-actions">
+                ${actions}
+            </div>
+        `;
+        
+        return item;
+    }
+
+    // Cancelar reserva (usuário)
+    cancelReservation(reservationId) {
+        if (confirm('Tem certeza que deseja cancelar esta reserva?')) {
+            const reservation = this.reservations.find(r => r.id === reservationId);
+            if (reservation) {
+                reservation.status = 'cancelled';
+                this.saveData();
+                this.showMessage('Reserva cancelada com sucesso!', 'success');
+                this.loadMyReservations();
+            }
+        }
+    }
+
+    // Cancelar reserva (admin)
+    adminCancelReservation(reservationId) {
+        if (confirm('Tem certeza que deseja cancelar esta reserva?')) {
+            const reservation = this.reservations.find(r => r.id === reservationId);
+            if (reservation) {
+                reservation.status = 'cancelled';
+                this.saveData();
+                this.showMessage('Reserva cancelada com sucesso!', 'success');
+                this.loadAllReservations();
+            }
+        }
+    }
+
+    // Carregar salas para administração
+    loadAdminRooms() {
+        const adminRoomsList = document.getElementById('admin-rooms-list');
+        adminRoomsList.innerHTML = '';
+
+        this.rooms.forEach(room => {
+            const roomItem = document.createElement('div');
+            roomItem.className = 'admin-room-item';
+            
+            const statusClass = room.status === 'available' ? 'available' : 
+                               room.status === 'blocked' ? 'blocked' : 'occupied';
+            
+            // Verificar se a sala tem reservas ativas
+            const hasActiveReservations = this.reservations.some(r => 
+                r.roomId === room.id && r.status === 'active'
+            );
+            
+            roomItem.innerHTML = `
+                <div class="admin-room-info">
+                    <h4>${room.name}</h4>
+                    <p>Capacidade: ${room.capacity} pessoas | Status: <span class="room-status ${statusClass}">${room.status}</span></p>
+                    <p><small>${room.description}</small></p>
+                </div>
+                <div class="admin-room-actions">
+                    <button class="btn ${room.status === 'blocked' ? 'btn-success' : 'btn-danger'}" 
+                            onclick="app.toggleRoomStatus(${room.id})">
+                        ${room.status === 'blocked' ? 'Desbloquear' : 'Bloquear'}
+                    </button>
+                    <button class="btn btn-danger" 
+                            onclick="app.deleteRoom(${room.id})"
+                            ${hasActiveReservations ? 'disabled title="Não é possível excluir sala com reservas ativas"' : ''}>
+                        Excluir
+                    </button>
+                </div>
+            `;
+            
+            adminRoomsList.appendChild(roomItem);
+        });
+    }
+
+    // Alternar status da sala (bloquear/desbloquear)
+    toggleRoomStatus(roomId) {
+        const room = this.rooms.find(r => r.id === roomId);
+        if (room) {
+            room.status = room.status === 'blocked' ? 'available' : 'blocked';
+            this.saveData();
+            this.loadAdminRooms();
+            
+            const action = room.status === 'blocked' ? 'bloqueada' : 'desbloqueada';
+            this.showMessage(`Sala ${action} com sucesso!`, 'success');
+        }
+    }
+
+    // Abrir modal de cadastro de sala
+    openRoomModal() {
+        document.getElementById('room-modal').classList.add('active');
+        document.getElementById('room-form').reset();
+    }
+
+    // Fechar modal de cadastro de sala
+    closeRoomModal() {
+        document.getElementById('room-modal').classList.remove('active');
+        document.getElementById('room-form').reset();
+    }
+
+    // Processar cadastro de sala
+    handleRoomSubmit() {
+        const name = document.getElementById('room-name').value.trim();
+        const capacity = parseInt(document.getElementById('room-capacity').value);
+        const description = document.getElementById('room-description').value.trim();
+        const status = document.getElementById('room-status').value;
+
+        // Validações
+        if (!name || !capacity || !description) {
+            this.showMessage('Todos os campos são obrigatórios!', 'error');
+            return;
+        }
+
+        if (capacity < 1 || capacity > 500) {
+            this.showMessage('A capacidade deve estar entre 1 e 500 pessoas!', 'error');
+            return;
+        }
+
+        // Verificar se já existe sala com o mesmo nome
+        if (this.rooms.find(r => r.name.toLowerCase() === name.toLowerCase())) {
+            this.showMessage('Já existe uma sala com este nome!', 'error');
+            return;
+        }
+
+        // Criar nova sala
+        const newRoom = {
+            id: Date.now(),
+            name,
+            capacity,
+            description,
+            status
+        };
+
+        this.rooms.push(newRoom);
+        this.saveData();
+        
+        this.showMessage('Sala cadastrada com sucesso!', 'success');
+        this.closeRoomModal();
+        this.loadAdminRooms();
+    }
+
+    // Excluir sala
+    deleteRoom(roomId) {
+        const room = this.rooms.find(r => r.id === roomId);
+        if (!room) return;
+
+        // Verificar se tem reservas ativas
+        const hasActiveReservations = this.reservations.some(r => 
+            r.roomId === roomId && r.status === 'active'
+        );
+
+        if (hasActiveReservations) {
+            this.showMessage('Não é possível excluir sala com reservas ativas!', 'error');
+            return;
+        }
+
+        if (confirm(`Tem certeza que deseja excluir a sala "${room.name}"?`)) {
+            // Remover sala
+            this.rooms = this.rooms.filter(r => r.id !== roomId);
+            
+            // Remover reservas relacionadas (opcional)
+            this.reservations = this.reservations.filter(r => r.roomId !== roomId);
+            
+            this.saveData();
+            this.showMessage('Sala excluída com sucesso!', 'success');
+            this.loadAdminRooms();
+        }
     }
 
     // Formatar data
@@ -372,159 +786,56 @@ class ReservationSystem {
         return date.toLocaleDateString('pt-BR');
     }
 
+    // Formatar data e hora
+    formatDateTime(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleString('pt-BR');
+    }
+
     // Mostrar mensagem
-    showMessage(message, elementId, type = 'success') {
-        const element = document.getElementById(elementId);
-        element.textContent = message;
-        element.className = `message ${type}`;
-        
-        if (message) {
+    showMessage(message, type = 'info') {
+        // Criar container de alertas se não existir
+        let alertContainer = document.getElementById('alert-container');
+        if (!alertContainer) {
+            alertContainer = document.createElement('div');
+            alertContainer.id = 'alert-container';
+            alertContainer.className = 'alert-container';
+            document.body.appendChild(alertContainer);
+        }
+
+        // Criar novo alerta
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert ${type}`;
+        alertDiv.textContent = message;
+
+        // Adicionar evento de clique para fechar
+        alertDiv.addEventListener('click', () => {
+            this.removeAlert(alertDiv);
+        });
+
+        // Inserir no container
+        alertContainer.appendChild(alertDiv);
+
+        // Remover após 5 segundos
+        setTimeout(() => {
+            this.removeAlert(alertDiv);
+        }, 5000);
+    }
+
+    // Remover alerta com animação
+    removeAlert(alertElement) {
+        if (alertElement && alertElement.parentNode) {
+            alertElement.classList.add('removing');
             setTimeout(() => {
-                element.textContent = '';
-                element.className = 'message';
-            }, 5000);
+                if (alertElement.parentNode) {
+                    alertElement.parentNode.removeChild(alertElement);
+                }
+            }, 300);
         }
-    }
-
-    // Verificar conflito de reserva
-    hasReservationConflict(roomId, date, time) {
-        return this.reservations.some(reservation => 
-            reservation.roomId === roomId && 
-            reservation.date === date && 
-            reservation.time === time && 
-            reservation.status === 'active'
-        );
-    }
-
-    // Gerar ID único
-    generateId() {
-        return Date.now() + Math.random();
-    }
-
-    // Handlers de eventos
-    handleLogin(e) {
-        e.preventDefault();
-        
-        const username = document.getElementById('login-username').value;
-        const password = document.getElementById('login-password').value;
-        
-        const user = this.users.find(u => u.username === username && u.password === password);
-        
-        if (user) {
-            this.currentUser = user;
-            this.showMainInterface();
-            this.showMessage('Login realizado com sucesso!', 'auth-message', 'success');
-        } else {
-            this.showMessage('Usuário ou senha incorretos!', 'auth-message', 'error');
-        }
-    }
-
-    handleRegister(e) {
-        e.preventDefault();
-        
-        const type = document.getElementById('register-type').value;
-        const username = document.getElementById('register-username').value;
-        const password = document.getElementById('register-password').value;
-        
-        if (this.users.find(u => u.username === username)) {
-            this.showMessage('Usuário já existe!', 'auth-message', 'error');
-            return;
-        }
-        
-        const newUser = {
-            id: this.generateId(),
-            type,
-            username,
-            password
-        };
-        
-        this.users.push(newUser);
-        this.saveData();
-        
-        this.showMessage('Cadastro realizado com sucesso!', 'auth-message', 'success');
-        this.switchAuthTab('login');
-    }
-
-    handleReservation(e) {
-        e.preventDefault();
-        
-        const roomId = parseInt(document.getElementById('reservation-modal').dataset.roomId);
-        const date = document.getElementById('reservation-date').value;
-        const time = document.getElementById('reservation-time').value;
-        const reason = document.getElementById('reservation-reason').value;
-        
-        if (this.hasReservationConflict(roomId, date, time)) {
-            alert('Já existe uma reserva para esta sala no horário selecionado!');
-            return;
-        }
-        
-        const reservation = {
-            id: this.generateId(),
-            roomId,
-            userId: this.currentUser.id,
-            date,
-            time,
-            reason,
-            status: 'active',
-            createdAt: new Date().toISOString()
-        };
-        
-        this.reservations.push(reservation);
-        this.saveData();
-        
-        this.closeModal();
-        this.renderRooms();
-        this.showMessage('Reserva realizada com sucesso!', 'auth-message', 'success');
-    }
-
-    cancelReservation(reservationId) {
-        if (confirm('Tem certeza que deseja cancelar esta reserva?')) {
-            const reservation = this.reservations.find(r => r.id === reservationId);
-            if (reservation) {
-                reservation.status = 'cancelled';
-                this.saveData();
-                
-                // Atualizar interfaces
-                this.renderRooms();
-                this.renderMyReservations();
-                this.renderAllReservations();
-                
-                this.showMessage('Reserva cancelada com sucesso!', 'auth-message', 'success');
-            }
-        }
-    }
-
-    blockRoom(roomId) {
-        if (confirm('Tem certeza que deseja bloquear esta sala?')) {
-            const room = this.rooms.find(r => r.id === roomId);
-            if (room) {
-                room.blocked = true;
-                this.saveData();
-                this.renderRooms();
-                this.renderRoomManagement();
-                this.showMessage('Sala bloqueada com sucesso!', 'auth-message', 'success');
-            }
-        }
-    }
-
-    unblockRoom(roomId) {
-        if (confirm('Tem certeza que deseja desbloquear esta sala?')) {
-            const room = this.rooms.find(r => r.id === roomId);
-            if (room) {
-                room.blocked = false;
-                this.saveData();
-                this.renderRooms();
-                this.renderRoomManagement();
-                this.showMessage('Sala desbloqueada com sucesso!', 'auth-message', 'success');
-            }
-        }
-    }
-
-    logout() {
-        this.currentUser = null;
-        this.showAuthScreen();
     }
 }
 
-// Inicializar aplicação
-const app = new ReservationSystem();
+// Inicializar aplicação quando a página carregar
+document.addEventListener('DOMContentLoaded', () => {
+    window.app = new ReservationSystem();
+});

@@ -4,173 +4,318 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instituto Aurora - Sistema de Reservas</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- Container de Alertas -->
+    <div id="alert-container" class="alert-container"></div>
+
     <div id="app">
-        <!-- Tela de Login/Cadastro -->
-        <div id="auth-container" class="container">
-            <div class="auth-card">
-                <h1>Instituto Aurora</h1>
-                <h2>Sistema de Gestão de Reservas</h2>
-                
-                <div class="auth-tabs">
-                    <button id="login-tab" class="tab-button active">Login</button>
-                    <button id="register-tab" class="tab-button">Cadastro</button>
+        <!-- Tela de Login -->
+        <div id="login-screen" class="screen active">
+            <div class="container">
+                <div class="login-card">
+                    <h1>Instituto Aurora</h1>
+                    <h2>Sistema de Reservas de Salas</h2>
+                    
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="username">Usuário:</label>
+                            <input type="text" id="username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Senha:</label>
+                            <input type="password" id="password" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Entrar</button>
+                    </form>
+                    
+                    <p class="register-link">
+                        Não tem conta? <a href="#" id="show-register">Cadastre-se aqui</a>
+                    </p>
                 </div>
-
-                <!-- Formulário de Login -->
-                <form id="login-form" class="auth-form">
-                    <div class="form-group">
-                        <label for="login-username">Usuário:</label>
-                        <input type="text" id="login-username" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="login-password">Senha:</label>
-                        <input type="password" id="login-password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Entrar</button>
-                </form>
-
-                <!-- Formulário de Cadastro -->
-                <form id="register-form" class="auth-form hidden">
-                    <div class="form-group">
-                        <label for="register-type">Tipo de Usuário:</label>
-                        <select id="register-type" required>
-                            <option value="">Selecione...</option>
-                            <option value="aluno">Aluno</option>
-                            <option value="professor">Professor</option>
-                            <option value="admin">Administrador</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="register-username">Usuário:</label>
-                        <input type="text" id="register-username" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="register-password">Senha:</label>
-                        <input type="password" id="register-password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Cadastrar</button>
-                </form>
-
-                <div id="auth-message" class="message"></div>
             </div>
         </div>
 
-        <!-- Interface Principal (será mostrada após login) -->
-        <div id="main-container" class="container hidden">
+        <!-- Tela de Cadastro -->
+        <div id="register-screen" class="screen">
+            <div class="container">
+                <div class="register-card">
+                    <h1>Cadastro de Usuário</h1>
+                    
+                    <form id="register-form">
+                        <div class="form-group">
+                            <label for="reg-username">Usuário:</label>
+                            <input type="text" id="reg-username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reg-password">Senha:</label>
+                            <input type="password" id="reg-password" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reg-type">Tipo de Usuário:</label>
+                            <select id="reg-type" required>
+                                <option value="">Selecione...</option>
+                                <option value="aluno">Aluno</option>
+                                <option value="professor">Professor</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Cadastrar</button>
+                            <button type="button" id="back-to-login" class="btn btn-secondary">Voltar ao Login</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela Principal (Aluno/Professor) -->
+        <div id="main-screen" class="screen">
             <header class="header">
                 <h1>Instituto Aurora</h1>
                 <div class="user-info">
-                    <span id="user-type"></span>
-                    <span id="user-name"></span>
+                    <span id="user-welcome"></span>
                     <button id="logout-btn" class="btn btn-secondary">Sair</button>
                 </div>
             </header>
-
-            <!-- Interface para Alunos/Professores -->
-            <div id="user-interface" class="hidden">
-                <nav class="nav-tabs">
-                    <button id="rooms-tab" class="nav-tab active">Catálogo de Salas</button>
-                    <button id="my-reservations-tab" class="nav-tab">Minhas Reservas</button>
-                </nav>
-
-                <!-- Catálogo de Salas -->
-                <div id="rooms-section" class="section">
-                    <div class="section-header">
-                        <h2>Catálogo de Salas</h2>
-                        <div class="filters">
-                            <label for="capacity-filter">Filtrar por capacidade:</label>
-                            <select id="capacity-filter">
-                                <option value="">Todas</option>
-                                <option value="10">Até 10 pessoas</option>
-                                <option value="20">Até 20 pessoas</option>
-                                <option value="30">Até 30 pessoas</option>
-                                <option value="50">Até 50 pessoas</option>
-                            </select>
+            
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="rooms">Salas Disponíveis</button>
+                <button class="tab-btn" data-tab="my-reservations">Minhas Reservas</button>
+            </nav>
+            
+            <main class="main-content">
+                <!-- Aba Salas Disponíveis -->
+                <div id="rooms-tab" class="tab-content active">
+                    <div class="filters">
+                        <div class="filter-row">
+                            <div class="form-group">
+                                <label for="capacity-filter">Filtrar por Capacidade:</label>
+                                <select id="capacity-filter">
+                                    <option value="">Todas as capacidades</option>
+                                    <option value="5">Até 5 pessoas</option>
+                                    <option value="10">Até 10 pessoas</option>
+                                    <option value="20">Até 20 pessoas</option>
+                                    <option value="30">Até 30 pessoas</option>
+                                    <option value="50">Até 50 pessoas</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="status-filter">Filtrar por Status:</label>
+                                <select id="status-filter">
+                                    <option value="">Todos os status</option>
+                                    <option value="available">Disponível</option>
+                                    <option value="occupied">Ocupada</option>
+                                    <option value="blocked">Bloqueada</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
-                    <div id="rooms-grid" class="rooms-grid"></div>
-                </div>
-
-                <!-- Minhas Reservas -->
-                <div id="my-reservations-section" class="section hidden">
-                    <div class="section-header">
-                        <h2>Minhas Reservas</h2>
+                    
+                    <div id="rooms-grid" class="rooms-grid">
+                        <!-- Salas serão carregadas aqui via JavaScript -->
                     </div>
-                    <div id="my-reservations-list" class="reservations-list"></div>
                 </div>
-            </div>
-
-            <!-- Interface para Administradores -->
-            <div id="admin-interface" class="hidden">
-                <nav class="nav-tabs">
-                    <button id="all-reservations-tab" class="nav-tab active">Todas as Reservas</button>
-                    <button id="manage-rooms-tab" class="nav-tab">Gerenciar Salas</button>
-                </nav>
-
-                <!-- Todas as Reservas -->
-                <div id="all-reservations-section" class="section">
-                    <div class="section-header">
-                        <h2>Todas as Reservas</h2>
+                
+                <!-- Aba Minhas Reservas -->
+                <div id="my-reservations-tab" class="tab-content">
+                    <div id="my-reservations-list">
+                        <!-- Reservas serão carregadas aqui via JavaScript -->
                     </div>
-                    <div id="all-reservations-list" class="reservations-list"></div>
                 </div>
+            </main>
+        </div>
 
-                <!-- Gerenciar Salas -->
-                <div id="manage-rooms-section" class="section hidden">
-                    <div class="section-header">
-                        <h2>Gerenciar Salas</h2>
-                    </div>
-                    <div id="rooms-management" class="rooms-management"></div>
+        <!-- Tela Administrativa -->
+        <div id="admin-screen" class="screen">
+            <header class="header">
+                <h1>Instituto Aurora - Administração</h1>
+                <div class="user-info">
+                    <span>Administrador</span>
+                    <button id="admin-logout-btn" class="btn btn-secondary">Sair</button>
                 </div>
-            </div>
+            </header>
+            
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="all-reservations">Todas as Reservas</button>
+                <button class="tab-btn" data-tab="manage-rooms">Gerenciar Salas</button>
+            </nav>
+            
+            <main class="main-content">
+                <!-- Aba Todas as Reservas -->
+                <div id="all-reservations-tab" class="tab-content active">
+                    <div id="all-reservations-list">
+                        <!-- Todas as reservas serão carregadas aqui via JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Aba Gerenciar Salas -->
+                <div id="manage-rooms-tab" class="tab-content">
+                    <div class="room-management">
+                        <div class="room-management-header">
+                            <h3>Gerenciar Salas</h3>
+                            <button id="add-room-btn" class="btn btn-primary">+ Adicionar Sala</button>
+                        </div>
+                        <div id="admin-rooms-list">
+                            <!-- Lista de salas para administração será carregada aqui -->
+                        </div>
+                    </div>
+                </div>
+            </main>
         </div>
     </div>
 
     <!-- Modal para Reserva -->
-    <div id="reservation-modal" class="modal hidden">
+    <div id="reservation-modal" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3>Reservar Sala</h3>
-                <button id="close-modal" class="close-btn">&times;</button>
-            </div>
-            <div class="modal-body">
-                <form id="reservation-form">
-                    <div class="form-group">
-                        <label for="reservation-date">Data:</label>
-                        <input type="date" id="reservation-date" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="reservation-time">Horário:</label>
-                        <select id="reservation-time" required>
-                            <option value="">Selecione...</option>
-                            <option value="08:00">08:00</option>
-                            <option value="09:00">09:00</option>
-                            <option value="10:00">10:00</option>
-                            <option value="11:00">11:00</option>
-                            <option value="14:00">14:00</option>
-                            <option value="15:00">15:00</option>
-                            <option value="16:00">16:00</option>
-                            <option value="17:00">17:00</option>
-                            <option value="18:00">18:00</option>
-                            <option value="19:00">19:00</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="reservation-reason">Motivo:</label>
-                        <textarea id="reservation-reason" rows="3" required></textarea>
-                    </div>
-                    <div class="modal-actions">
-                        <button type="button" id="cancel-reservation" class="btn btn-secondary">Cancelar</button>
-                        <button type="submit" class="btn btn-primary">Confirmar Reserva</button>
-                    </div>
-                </form>
-            </div>
+            <span class="close">&times;</span>
+            <h2>Reservar Sala</h2>
+            <form id="reservation-form">
+                <input type="hidden" id="room-id">
+                
+                <div class="form-group">
+                    <label for="reservation-date">Data:</label>
+                    <input type="date" id="reservation-date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reservation-start-time">Horário Inicial:</label>
+                    <select id="reservation-start-time" required>
+                        <option value="">Selecione o horário inicial</option>
+                        <option value="07:00">07:00</option>
+                        <option value="07:30">07:30</option>
+                        <option value="08:00">08:00</option>
+                        <option value="08:30">08:30</option>
+                        <option value="09:00">09:00</option>
+                        <option value="09:30">09:30</option>
+                        <option value="10:00">10:00</option>
+                        <option value="10:30">10:30</option>
+                        <option value="11:00">11:00</option>
+                        <option value="11:30">11:30</option>
+                        <option value="12:00">12:00</option>
+                        <option value="12:30">12:30</option>
+                        <option value="13:00">13:00</option>
+                        <option value="13:30">13:30</option>
+                        <option value="14:00">14:00</option>
+                        <option value="14:30">14:30</option>
+                        <option value="15:00">15:00</option>
+                        <option value="15:30">15:30</option>
+                        <option value="16:00">16:00</option>
+                        <option value="16:30">16:30</option>
+                        <option value="17:00">17:00</option>
+                        <option value="17:30">17:30</option>
+                        <option value="18:00">18:00</option>
+                        <option value="18:30">18:30</option>
+                        <option value="19:00">19:00</option>
+                        <option value="19:30">19:30</option>
+                        <option value="20:00">20:00</option>
+                        <option value="20:30">20:30</option>
+                        <option value="21:00">21:00</option>
+                        <option value="21:30">21:30</option>
+                        <option value="22:00">22:00</option>
+                        <option value="22:30">22:30</option>
+                        <option value="23:00">23:00</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reservation-end-time">Horário Final:</label>
+                    <select id="reservation-end-time" required>
+                        <option value="">Selecione o horário final</option>
+                        <option value="07:30">07:30</option>
+                        <option value="08:00">08:00</option>
+                        <option value="08:30">08:30</option>
+                        <option value="09:00">09:00</option>
+                        <option value="09:30">09:30</option>
+                        <option value="10:00">10:00</option>
+                        <option value="10:30">10:30</option>
+                        <option value="11:00">11:00</option>
+                        <option value="11:30">11:30</option>
+                        <option value="12:00">12:00</option>
+                        <option value="12:30">12:30</option>
+                        <option value="13:00">13:00</option>
+                        <option value="13:30">13:30</option>
+                        <option value="14:00">14:00</option>
+                        <option value="14:30">14:30</option>
+                        <option value="15:00">15:00</option>
+                        <option value="15:30">15:30</option>
+                        <option value="16:00">16:00</option>
+                        <option value="16:30">16:30</option>
+                        <option value="17:00">17:00</option>
+                        <option value="17:30">17:30</option>
+                        <option value="18:00">18:00</option>
+                        <option value="18:30">18:30</option>
+                        <option value="19:00">19:00</option>
+                        <option value="19:30">19:30</option>
+                        <option value="20:00">20:00</option>
+                        <option value="20:30">20:30</option>
+                        <option value="21:00">21:00</option>
+                        <option value="21:30">21:30</option>
+                        <option value="22:00">22:00</option>
+                        <option value="22:30">22:30</option>
+                        <option value="23:00">23:00</option>
+                        <option value="23:30">23:30</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reservation-reason">Motivo:</label>
+                    <textarea id="reservation-reason" required placeholder="Descreva o motivo da reserva"></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Confirmar Reserva</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-reservation">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Cadastro de Sala -->
+    <div id="room-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="close-room-modal">&times;</span>
+            <h2>Cadastrar Nova Sala</h2>
+            <form id="room-form">
+                <div class="form-group">
+                    <label for="room-name">Nome da Sala:</label>
+                    <input type="text" id="room-name" required placeholder="Ex: Sala de Aula 102">
+                </div>
+                
+                <div class="form-group">
+                    <label for="room-capacity">Capacidade:</label>
+                    <input type="number" id="room-capacity" required min="1" max="500" placeholder="Ex: 30">
+                </div>
+                
+                <div class="form-group">
+                    <label for="room-description">Descrição:</label>
+                    <textarea id="room-description" required placeholder="Descreva as características da sala"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="room-status">Status:</label>
+                    <select id="room-status" required>
+                        <option value="available">Disponível</option>
+                        <option value="blocked">Bloqueada</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salvar Sala</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-room">Cancelar</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <script src="js/app.js"></script>
+    <script src="demo-data.js"></script>
 </body>
 </html>
