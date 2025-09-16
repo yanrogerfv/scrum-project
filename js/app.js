@@ -14,6 +14,7 @@ class ReservationSystem {
         this.setupEventListeners();
         this.initializeRooms();
         this.initializeUsers();
+        this.updateAllRoomStatuses();
         this.showScreen('login-screen');
     }
 
@@ -202,6 +203,11 @@ class ReservationSystem {
         document.getElementById('reservation-form').addEventListener('submit', (e) => {
             e.preventDefault();
             this.handleReservation();
+        });
+
+        // Atualizar horários quando data mudar
+        document.getElementById('reservation-date').addEventListener('change', () => {
+            this.updateAvailableTimes();
         });
 
         // Atualizar horário final quando horário inicial mudar
@@ -411,37 +417,163 @@ class ReservationSystem {
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('reservation-date').min = today;
         
-        // Resetar selects de horário
+        // Resetar todos os campos
+        document.getElementById('reservation-date').value = '';
         document.getElementById('reservation-start-time').value = '';
         document.getElementById('reservation-end-time').value = '';
-        this.updateEndTimeOptions();
+        document.getElementById('reservation-reason').value = '';
+        
+        // Desabilitar selects de horário e esconder mensagem
+        document.getElementById('reservation-start-time').disabled = true;
+        document.getElementById('reservation-end-time').disabled = true;
+        document.getElementById('availability-message').style.display = 'none';
+        
+        // Resetar opções
+        this.resetTimeSelects();
+    }
+
+    // Resetar selects de horário
+    resetTimeSelects() {
+        const startTimeSelect = document.getElementById('reservation-start-time');
+        const endTimeSelect = document.getElementById('reservation-end-time');
+        
+        startTimeSelect.innerHTML = '<option value="">Primeiro selecione uma data</option>';
+        endTimeSelect.innerHTML = '<option value="">Primeiro selecione uma data</option>';
+    }
+
+    // Atualizar horários disponíveis baseado na data selecionada
+    updateAvailableTimes() {
+        const date = document.getElementById('reservation-date').value;
+        const roomId = parseInt(document.getElementById('room-id').value);
+        const startTimeSelect = document.getElementById('reservation-start-time');
+        const endTimeSelect = document.getElementById('reservation-end-time');
+        const availabilityMessage = document.getElementById('availability-message');
+        
+        // Resetar selects
+        startTimeSelect.innerHTML = '<option value="">Selecione o horário inicial</option>';
+        endTimeSelect.innerHTML = '<option value="">Selecione o horário final</option>';
+        
+        if (!date) {
+            startTimeSelect.disabled = true;
+            endTimeSelect.disabled = true;
+            availabilityMessage.style.display = 'none';
+            return;
+        }
+
+        // Obter horários disponíveis para a data e sala
+        const availableTimes = this.getAvailableTimes(roomId, date);
+        
+        if (availableTimes.length === 0) {
+            // Dia totalmente reservado
+            startTimeSelect.disabled = true;
+            endTimeSelect.disabled = true;
+            availabilityMessage.style.display = 'block';
+            availabilityMessage.className = 'availability-message no-availability';
+            availabilityMessage.innerHTML = '⚠️ Sem horários disponíveis para este dia.';
+        } else {
+            // Há horários disponíveis
+            startTimeSelect.disabled = false;
+            endTimeSelect.disabled = false;
+            availabilityMessage.style.display = 'block';
+            availabilityMessage.className = 'availability-message has-availability';
+            availabilityMessage.innerHTML = `✅ ${availableTimes.length} horários disponíveis para este dia.`;
+            
+            // Preencher opções de horário inicial
+            availableTimes.forEach(time => {
+                const option = document.createElement('option');
+                option.value = time;
+                option.textContent = time;
+                startTimeSelect.appendChild(option);
+            });
+        }
+    }
+
+    // Obter horários disponíveis para uma sala em uma data específica
+    getAvailableTimes(roomId, date) {
+        const timeSlots = [
+            '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
+            '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
+            '15:00', '15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30',
+            '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30',
+            '23:00'
+        ];
+
+        // Obter reservas ativas para esta sala e data
+        const reservations = this.reservations.filter(r => 
+            r.roomId === roomId && 
+            r.date === date && 
+            r.status === 'active'
+        );
+
+        // Criar array de horários ocupados
+        const occupiedTimes = new Set();
+        reservations.forEach(reservation => {
+            const startTime = reservation.startTime || reservation.time;
+            const endTime = reservation.endTime || reservation.time;
+            
+            if (startTime && endTime && startTime !== endTime) {
+                // Para reservas com horário de início e fim
+                const startIndex = timeSlots.indexOf(startTime);
+                const endIndex = timeSlots.indexOf(endTime);
+                
+                if (startIndex !== -1 && endIndex !== -1) {
+                    // Marcar todos os horários do intervalo como ocupados (incluindo o horário final)
+                    for (let i = startIndex; i <= endIndex; i++) {
+                        occupiedTimes.add(timeSlots[i]);
+                    }
+                }
+            } else if (startTime) {
+                // Para reservas com apenas um horário
+                occupiedTimes.add(startTime);
+            }
+        });
+
+        // Verificar se a última reserva vai até 22:30 ou 23:00
+        // Se sim, considerar 23:00 também como ocupado
+        const hasReservationUntilEnd = reservations.some(reservation => {
+            const endTime = reservation.endTime || reservation.time;
+            return endTime === '22:30' || endTime === '23:00';
+        });
+        
+        if (hasReservationUntilEnd) {
+            occupiedTimes.add('23:00');
+        }
+
+        // Retornar apenas horários não ocupados
+        return timeSlots.filter(time => !occupiedTimes.has(time));
     }
 
     // Atualizar opções do horário final baseado no horário inicial
     updateEndTimeOptions() {
         const startTime = document.getElementById('reservation-start-time').value;
         const endTimeSelect = document.getElementById('reservation-end-time');
+        const date = document.getElementById('reservation-date').value;
+        const roomId = parseInt(document.getElementById('room-id').value);
         
         // Limpar opções atuais
         endTimeSelect.innerHTML = '<option value="">Selecione o horário final</option>';
         
-        if (startTime) {
+        if (startTime && date) {
+            const availableTimes = this.getAvailableTimes(roomId, date);
             const timeSlots = [
-                '07:00', '07:30', '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
+                '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
                 '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
                 '15:00', '15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30',
                 '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30',
-                '23:00', '23:30'
+                '23:00'
             ];
             
             const startIndex = timeSlots.indexOf(startTime);
             if (startIndex !== -1) {
-                // Adicionar apenas horários posteriores ao inicial
-                for (let i = startIndex + 1; i < timeSlots.length; i++) {
-                    const option = document.createElement('option');
-                    option.value = timeSlots[i];
-                    option.textContent = timeSlots[i];
-                    endTimeSelect.appendChild(option);
+                // Adicionar apenas horários posteriores ao inicial que estão disponíveis
+                // E não incluir 23:00 como opção de horário final
+                for (let i = startIndex + 1; i < timeSlots.length - 1; i++) { // -1 para excluir 23:00
+                    if (availableTimes.includes(timeSlots[i])) {
+                        const option = document.createElement('option');
+                        option.value = timeSlots[i];
+                        option.textContent = timeSlots[i];
+                        endTimeSelect.appendChild(option);
+                    }
                 }
             }
         }
@@ -528,11 +660,61 @@ class ReservationSystem {
         // Recarregar salas e reservas
         this.loadRooms();
         this.loadMyReservations();
+        
+        // Verificar se a sala deve ser marcada como ocupada
+        this.updateRoomStatus(roomId, date);
     }
 
     // Verificar sobreposição de horários
     timeOverlaps(start1, end1, start2, end2) {
         return start1 < end2 && start2 < end1;
+    }
+
+    // Atualizar status da sala baseado na disponibilidade
+    updateRoomStatus(roomId, date) {
+        const room = this.rooms.find(r => r.id === roomId);
+        if (!room) return;
+
+        // Obter horários disponíveis para hoje
+        const today = new Date().toISOString().split('T')[0];
+        const availableTimes = this.getAvailableTimes(roomId, today);
+        
+        // Se não há horários disponíveis para hoje, marcar como ocupada
+        if (availableTimes.length === 0) {
+            room.status = 'occupied';
+            this.saveData();
+            this.loadRooms();
+            this.loadAdminRooms();
+        } else if (room.status === 'occupied') {
+            // Se há horários disponíveis e estava ocupada, voltar para disponível
+            room.status = 'available';
+            this.saveData();
+            this.loadRooms();
+            this.loadAdminRooms();
+        }
+    }
+
+    // Atualizar status de todas as salas
+    updateAllRoomStatuses() {
+        const today = new Date().toISOString().split('T')[0];
+        let hasChanges = false;
+
+        this.rooms.forEach(room => {
+            const availableTimes = this.getAvailableTimes(room.id, today);
+            const shouldBeOccupied = availableTimes.length === 0;
+            
+            if (shouldBeOccupied && room.status !== 'occupied') {
+                room.status = 'occupied';
+                hasChanges = true;
+            } else if (!shouldBeOccupied && room.status === 'occupied') {
+                room.status = 'available';
+                hasChanges = true;
+            }
+        });
+
+        if (hasChanges) {
+            this.saveData();
+        }
     }
 
     // Carregar minhas reservas
@@ -629,6 +811,9 @@ class ReservationSystem {
                 this.saveData();
                 this.showMessage('Reserva cancelada com sucesso!', 'success');
                 this.loadMyReservations();
+                
+                // Verificar se a sala deve voltar para disponível
+                this.updateRoomStatus(reservation.roomId, reservation.date);
             }
         }
     }
@@ -642,6 +827,9 @@ class ReservationSystem {
                 this.saveData();
                 this.showMessage('Reserva cancelada com sucesso!', 'success');
                 this.loadAllReservations();
+                
+                // Verificar se a sala deve voltar para disponível
+                this.updateRoomStatus(reservation.roomId, reservation.date);
             }
         }
     }
